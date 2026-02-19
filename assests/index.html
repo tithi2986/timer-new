@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+    <div class="container">
+        <form action="">
+        <div>
+            <label for="">Hours : </label>
+            <input type="number" min="0" id="hour">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="">Minutes : </label>
+            <input type="number" min="0" max="59" id="mins">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="">Seconds : </label>
+            <input type="number" min="0" max="59" id="seconds">
+        </div>
+
+        <br>
+        
+        <button id="button"type="button">Start Timer....</button>
+        <button id="restart"type="button">Restart</button>
+
+        <h1 id="time"></h1>
+
+        <audio id="EndAlarm" src="./song/subah_ho_gayi_mamu.mp3"></audio>
+        <audio id="alarm" src="./song/clock_ticking.mp3" loop></audio>
+    </form>
+    </div>
+    <script>
+        let button = document.getElementById("button");
+        let restart = document.getElementById("restart");
+
+        let myInterval;
+
+        function formatTime(totalSeconds){
+            let hrs = parseInt(totalSeconds / 3600);
+            let mns = parseInt((totalSeconds % 3600)/60);
+            let secs = parseInt(totalSeconds % 60);
+
+            return `${hrs} : ${mns} : ${secs}`;
+
+        }
+       
+        function confetti(){
+                var duration = 15 * 1000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                 function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+                var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+            
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+          
+              var particleCount = 50 * (timeLeft / duration);
+              // since particles fall down, start a bit higher than random
+              confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+              confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+            }, 250);
+        }
+       
+        function showRandomQuote() {
+            let randomIndex = Math.floor(Math.random() * quotes.length);
+            document.getElementById("time").innerHTML += 
+                `<br><span style="font-size:16px; color:#a9c6e8;">"${quotes[randomIndex]}"</span>`;
+        }
+
+
+            restart.addEventListener("click", function () {
+                clearInterval(myInterval);
+
+                document.getElementById("alarm").pause();
+                document.getElementById("alarm").currentTime = 0;
+
+                document.getElementById("EndAlarm").pause();
+                document.getElementById("EndAlarm").currentTime = 0;
+
+                document.getElementById("hour").value = "";
+                document.getElementById("mins").value = "";
+                document.getElementById("seconds").value = "";
+                document.getElementById("time").innerHTML = "";
+        });
+                let quotes = [
+                      "Engineers turn ideas into reality.",
+                      "Engineering is the art of problem solving.",
+                      "Dream it. Design it. Build it.",
+                      "Engineering makes the world work.",
+                      "Engineers build the future.",
+                      "Logic will get you from A to B. Engineering builds the bridge.",
+                      "Engineering is creativity with calculations.",
+                      "Behind every great machine is a brilliant engineer.",
+                      "Engineers solve problems you didn’t know you had.",
+                      "Engineering: where science meets imagination."
+                    ];
+
+
+
+        button.addEventListener("click",function(){
+            let hours = parseInt(document.getElementById("hour").value) || 0;
+            let minutes = parseInt(document.getElementById("mins").value) || 0 ;
+            let seconds = parseInt(document.getElementById("seconds").value) || 0 ;
+
+            let totalSeconds = (hours * 3600) + (minutes * 60) + seconds;
+
+            if(totalSeconds <= 0){
+               Swal.fire("Please Enter Time");
+                return;
+            }
+
+            document.getElementById("alarm").play();
+
+             myInterval = setInterval(() => {
+               if(totalSeconds !== -1){
+                document.getElementById("time").innerHTML = formatTime(totalSeconds);
+                totalSeconds--;
+               }else{
+                    clearInterval(myInterval);
+                    document.getElementById("alarm").pause();
+                    document.getElementById("alarm").currentTime = 0 ;
+                    document.getElementById("EndAlarm").play();
+                    confetti();
+                    showRandomQuote();
+
+
+               }
+
+               formatTime(totalSeconds);
+            },1000);
+        })
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+</body>
+</html>
